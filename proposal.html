@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Will You Marry Me?</title>
+<style>
+  /* ====== EDIT THESE ====== */
+  /* Change the name and messages below to personalize the page */
+  /* Name: HER_NAME  |  Your name: YOUR_NAME */
+  :root{
+    --rose:#ff4d6d;
+    --blush:#ffb3c1;
+    --cream:#fff5f7;
+    --deep:#2b0a14;
+    --gold:#ffd166;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Georgia","Times New Roman",serif;
+    background:linear-gradient(180deg,#2b0a14 0%,#5a1025 50%,#2b0a14 100%);
+    color:var(--cream);
+    overflow-x:hidden;
+  }
+  section{
+    min-height:100vh;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:80px 24px;text-align:center;position:relative;
+  }
+  h1,h2{font-weight:normal;letter-spacing:1px}
+  h1{font-size:clamp(2.2rem,6vw,4.5rem);color:var(--blush);text-shadow:0 0 30px rgba(255,77,109,.6)}
+  h2{font-size:clamp(1.6rem,4vw,2.8rem);margin-bottom:24px;color:var(--gold)}
+  p{font-size:clamp(1.05rem,2vw,1.3rem);line-height:1.8;max-width:640px;margin:12px auto}
+  .script{font-family:"Brush Script MT","Segoe Script",cursive;font-size:clamp(2.5rem,8vw,6rem);color:var(--rose)}
+
+  /* ====== Floating background hearts ====== */
+  .hearts{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .heart{
+    position:absolute;bottom:-40px;color:var(--rose);opacity:.6;
+    animation:rise linear infinite;
+  }
+  @keyframes rise{
+    to{transform:translateY(-110vh) rotate(360deg);opacity:0}
+  }
+  section{z-index:1}
+
+  /* ====== Intro / cover ====== */
+  #intro .envelope{
+    font-size:5rem;cursor:pointer;transition:transform .4s;
+    animation:bob 2.5s ease-in-out infinite;
+    user-select:none;
+  }
+  #intro .envelope:hover{transform:scale(1.1)}
+  @keyframes bob{50%{transform:translateY(-14px)}}
+  .hint{margin-top:20px;font-size:.95rem;opacity:.7;letter-spacing:2px}
+
+  /* ====== Scroll reveal ====== */
+  .reveal{
+    opacity:0;transform:translateY(60px);
+    transition:opacity 1s ease, transform 1s ease;
+  }
+  .reveal.show{opacity:1;transform:none}
+  .reveal.left{transform:translateX(-80px)}
+  .reveal.right{transform:translateX(80px)}
+  .reveal.left.show,.reveal.right.show{transform:none}
+
+  /* ====== Progress bar ====== */
+  #progress{
+    position:fixed;top:0;left:0;height:4px;width:0;
+    background:linear-gradient(90deg,var(--blush),var(--rose),var(--gold));
+    z-index:10;transition:width .1s linear;
+  }
+
+  /* ====== Memories timeline ====== */
+  .timeline{position:relative;max-width:720px;width:100%;margin-top:20px}
+  .timeline::before{
+    content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;
+    background:linear-gradient(var(--rose),transparent);transform:translateX(-50%);
+  }
+  .memory{
+    width:50%;padding:20px 30px;position:relative;text-align:left;
+  }
+  .memory:nth-child(odd){margin-left:0;text-align:right}
+  .memory:nth-child(even){margin-left:50%}
+  .memory .dot{
+    position:absolute;top:30px;width:16px;height:16px;border-radius:50%;
+    background:var(--rose);box-shadow:0 0 15px var(--rose);
+  }
+  .memory:nth-child(odd) .dot{right:-8px}
+  .memory:nth-child(even) .dot{left:-8px}
+  .memory h3{color:var(--gold);font-weight:normal;margin-bottom:6px}
+  .memory p{font-size:1rem;margin:0}
+  @media(max-width:600px){
+    .timeline::before{left:10px}
+    .memory,.memory:nth-child(even){width:100%;margin-left:0;text-align:left;padding-left:40px}
+    .memory:nth-child(odd) .dot,.memory:nth-child(even) .dot{left:2px;right:auto}
+  }
+
+  /* ====== Reasons cards (flip on click) ====== */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;max-width:900px;width:100%}
+  .card{
+    height:200px;perspective:1000px;cursor:pointer;
+  }
+  .card-inner{
+    position:relative;width:100%;height:100%;transition:transform .8s;transform-style:preserve-3d;
+  }
+  .card.flipped .card-inner{transform:rotateY(180deg)}
+  .card-front,.card-back{
+    position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);
+  }
+  .card-front{background:linear-gradient(135deg,var(--rose),#c9184a);font-size:2.5rem}
+  .card-back{background:var(--cream);color:var(--deep);transform:rotateY(180deg);font-size:1.05rem;line-height:1.5}
+
+  /* ====== Proposal ====== */
+  .question{font-size:clamp(2.2rem,7vw,5rem);color:var(--blush);text-shadow:0 0 25px var(--rose);margin-bottom:40px}
+  .buttons{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;position:relative;min-height:90px}
+  button{
+    font-family:inherit;font-size:1.3rem;padding:16px 46px;border:none;border-radius:50px;
+    cursor:pointer;transition:transform .2s, box-shadow .2s;
+  }
+  #yes{background:linear-gradient(135deg,var(--rose),#c9184a);color:white;box-shadow:0 8px 25px rgba(255,77,109,.5)}
+  #yes:hover{transform:scale(1.08)}
+  #no{background:#444;color:#eee;position:relative}
+  #no.runaway{position:fixed;transition:left .25s ease, top .25s ease}
+
+  /* ====== Celebration ====== */
+  #celebrate{display:none}
+  #celebrate.active{display:flex}
+  .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+  .big-heart{font-size:6rem;animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+  .yes-msg{font-size:clamp(2rem,6vw,4rem);color:var(--gold);margin-top:10px}
+</style>
+</head>
+<body>
+
+<div class="hearts" id="hearts"></div>
+<div id="progress"></div>
+
+<!-- ===== 1. INTRO ===== -->
+<section id="intro">
+  <p>A little something for you...</p>
+  <div class="envelope" id="envelope" title="Click me">💌</div>
+  <p class="hint">CLICK THE ENVELOPE</p>
+  <h1 class="reveal" style="margin-top:30px">Hi, HER_NAME</h1>
+</section>
+
+<!-- ===== 2. STORY ===== -->
+<section id="story">
+  <h2 class="reveal">Our Story</h2>
+  <p class="reveal">Every great love story has a beginning. Ours was full of little moments that quietly became everything.</p>
+  <div class="timeline">
+    <div class="memory reveal left">
+      <span class="dot"></span>
+      <h3>The First Hello</h3>
+      <p>The moment I knew you were someone special.</p>
+    </div>
+    <div class="memory reveal right">
+      <span class="dot"></span>
+      <h3>Our First Laugh Together</h3>
+      <p>Somehow, every time we talk, the time just flies.</p>
+    </div>
+    <div class="memory reveal left">
+      <span class="dot"></span>
+      <h3>The Adventures</h3>
+      <p>Every trip, every late night, every sunrise with you.</p>
+    </div>
+    <div class="memory reveal right">
+      <span class="dot"></span>
+      <h3>Today</h3>
+      <p>And now, I want every tomorrow with you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3. REASONS (flip cards) ===== -->
+<section id="reasons">
+  <h2 class="reveal">Why I Love You</h2>
+  <p class="reveal">Tap each card to see why...</p>
+  <div class="cards" style="margin-top:30px">
+    <div class="card reveal" onclick="this.classList.toggle('flipped')">
+      <div class="card-inner">
+        <div class="card-front">💖</div>
+        <div class="card-back">Your smile lights up every room I walk into.</div>
+      </div>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('flipped')">
+      <div class="card-inner">
+        <div class="card-front">😂</div>
+        <div class="card-back">You make me laugh even on my worst days.</div>
+      </div>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('flipped')">
+      <div class="card-inner">
+        <div class="card-front">🌙</div>
+        <div class="card-back">Your kindness inspires me to be a better person.</div>
+      </div>
+    </div>
+    <div class="card reveal" onclick="this.classList.toggle('flipped')">
+      <div class="card-inner">
+        <div class="card-front">✨</div>
+        <div class="card-back">You are my best friend, my partner, my home.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4. PROPOSAL ===== -->
+<section id="proposal">
+  <p class="reveal">I've thought about this moment for a long time...</p>
+  <div class="question reveal">HER_NAME,<br>will you marry me?</div>
+  <div class="buttons reveal" id="buttons">
+    <button id="yes">Yes 💍</button>
+    <button id="no">No</button>
+  </div>
+</section>
+
+<!-- ===== 5. CELEBRATION ===== -->
+<section id="celebrate">
+  <div class="big-heart">❤️</div>
+  <div class="yes-msg">She said YES!</div>
+  <p style="margin-top:20px">I love you more than words can say. Here's to forever, YOUR_NAME ❤️</p>
+</section>
+
+<script>
+  // ----- Always start from the top on every open -----
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  // Reload if the browser restores the page from its back/forward cache
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
+  // ----- Floating hearts background -----
+  const heartsBox = document.getElementById('hearts');
+  const symbols = ['❤','💕','💗','🌹','✦'];
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement('span');
+    h.className = 'heart';
+    h.textContent = symbols[i % symbols.length];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (12 + Math.random() * 22) + 'px';
+    h.style.animationDuration = (8 + Math.random() * 10) + 's';
+    h.style.animationDelay = (-Math.random() * 15) + 's';
+    heartsBox.appendChild(h);
+  }
+
+  // ----- Envelope opens intro: smooth scroll to story -----
+  document.getElementById('envelope').addEventListener('click', e => {
+    e.target.textContent = '💖';
+    e.target.style.animation = 'none';
+    setTimeout(() => document.getElementById('story').scrollIntoView({behavior:'smooth'}), 600);
+  });
+
+  // ----- Scroll reveal animations -----
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) en.target.classList.add('show');
+      else en.target.classList.remove('show'); // replay animation each time it scrolls back into view
+    });
+  }, { threshold: 0.2 });
+  revealEls.forEach(el => io.observe(el));
+
+  // ----- Scroll progress bar -----
+  window.addEventListener('scroll', () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    document.getElementById('progress').style.width = (scrollY / max * 100) + '%';
+  });
+
+  // ----- Runaway "No" button -----
+  const noBtn = document.getElementById('no');
+  function runAway() {
+    noBtn.classList.add('runaway');
+    const x = Math.random() * (innerWidth - 150);
+    const y = Math.random() * (innerHeight - 60);
+    noBtn.style.left = x + 'px';
+    noBtn.style.top = y + 'px';
+  }
+  noBtn.addEventListener('mouseenter', runAway);
+  noBtn.addEventListener('touchstart', e => { e.preventDefault(); runAway(); });
+  noBtn.addEventListener('click', runAway);
+
+  // ----- YES: confetti + celebration -----
+  document.getElementById('yes').addEventListener('click', () => {
+    document.getElementById('buttons').style.display = 'none';
+    document.querySelector('.question').textContent = 'YES! 🎉';
+    const cel = document.getElementById('celebrate');
+    cel.classList.add('active');
+    cel.scrollIntoView({behavior:'smooth'});
+    const colors = ['#ff4d6d','#ffb3c1','#ffd166','#ffffff','#c9184a'];
+    for (let i = 0; i < 150; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2 + Math.random() * 3) + 's';
+      c.style.animationDelay = (Math.random() * 1.5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6000);
+    }
+  });
+</script>
+</body>
+</html>
